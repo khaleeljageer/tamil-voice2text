@@ -185,8 +185,13 @@ impl App {
             t(s.model_h, 16.0, REGULAR).color(p.mute),
         ]
         .spacing(8);
-        if let Some(d) = &self.models_dir {
-            model_col = model_col.push(t(fill(s.models_in, &[&d.display().to_string()]), 14.0, REGULAR).color(p.mute));
+        let from = match &self.models_dir {
+            Some(d) => fill(s.models_in, &[&d.display().to_string()]),
+            None if self.langs.is_empty() => String::new(), // not loaded yet
+            None => s.models_builtin.to_string(),
+        };
+        if !from.is_empty() {
+            model_col = model_col.push(t(from, 14.0, REGULAR).color(p.mute));
         }
 
         let rec = column![

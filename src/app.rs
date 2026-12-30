@@ -1036,8 +1036,8 @@ impl App {
             }
             Ev::Loaded { langs, lid, dir, .. } => {
                 self.missing = None;
-                self.model_names = models::list_asr(&dir);
-                self.models_dir = Some(dir);
+                self.model_names = models::list_asr(dir.as_deref());
+                self.models_dir = dir;
                 if self.prefs.lang != "auto" && !langs.contains(&self.prefs.lang) {
                     self.prefs.lang = "auto".into();
                 }
