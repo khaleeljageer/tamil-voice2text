@@ -46,6 +46,7 @@ pub struct S {
     pub check: &'static str,
     pub settings: &'static str,
     pub guide: &'static str,
+    pub about: &'static str,
     // find bar
     pub find_w: &'static str,
     pub repl_w: &'static str,
@@ -170,7 +171,42 @@ pub struct S {
     /// Guide: topics, each with (heading, text) items.
     pub guide_topics: &'static [(&'static str, &'static [(&'static str, &'static str)])],
     pub credits: &'static str,
+    pub a_what: &'static str,
+    pub a_version: &'static str,
+    pub a_license: &'static str,
+    pub a_thanks: &'static str,
+    pub a_tiny: &'static str,
+    pub a_models: &'static str,
+    pub a_libs: &'static str,
+    pub a_more: &'static str,
 }
+
+/// An open-source project the app uses: (name, what for in English, in Tamil, licence, address).
+pub type Credit = (&'static str, &'static str, &'static str, &'static str, &'static str);
+
+pub const TINYASR: Credit =
+    ("tinyasr", "Speech recognition", "பேச்சு அறிதல்", "Apache-2.0", "github.com/dkaraush/tinyasr");
+
+pub const CREDIT_MODELS: &[Credit] = &[
+    ("Silero VAD", "Voice detection", "குரல் கண்டறிதல்", "MIT", "github.com/snakers4/silero-vad"),
+    ("YODAS v3 (ESPnet)", "Training data of the tinyasr models", "tinyasr மாதிரிகளின் பயிற்சித் தரவு", "CC BY 3.0", "huggingface.co/datasets/espnet/yodas3"),
+    ("Anek (Ek Type)", "Font", "எழுத்துரு", "OFL-1.1", "github.com/EkType/Anek"),
+];
+
+/// Every direct dependency in Cargo.toml (a test checks this), with the licence its crate states.
+pub const CREDIT_LIBS: &[Credit] = &[
+    ("iced", "User interface", "பயனர் இடைமுகம்", "MIT", "github.com/iced-rs/iced"),
+    ("cpal", "Microphone and playback", "ஒலிவாங்கியும் ஒலிப்பும்", "Apache-2.0", "github.com/RustAudio/cpal"),
+    ("symphonia", "Reading audio files", "ஒலிக் கோப்புகளைப் படித்தல்", "MPL-2.0", "github.com/pdeljanov/Symphonia"),
+    ("rfd", "File dialogs", "கோப்பு உரையாடல்கள்", "MIT", "github.com/PolyMeilex/rfd"),
+    ("fontdb", "Finding installed fonts", "எழுத்துருக்களைக் கண்டறிதல்", "MIT", "github.com/RazrFalcon/fontdb"),
+    ("ttf-parser", "Reading fonts", "எழுத்துருக்களைப் படித்தல்", "MIT / Apache-2.0", "github.com/harfbuzz/ttf-parser"),
+    ("tokio", "Background tasks", "பின்னணிப் பணிகள்", "MIT", "github.com/tokio-rs/tokio"),
+    ("serde", "Settings", "அமைப்புகள்", "MIT / Apache-2.0", "github.com/serde-rs/serde"),
+    ("serde_json", "Settings file", "அமைப்புகளின் கோப்பு", "MIT / Apache-2.0", "github.com/serde-rs/json"),
+    ("flate2", "Unpacking models", "மாதிரிகளை விரித்தல்", "MIT / Apache-2.0", "github.com/rust-lang/flate2-rs"),
+    ("dirs", "Settings folder", "அமைப்புகளின் கோப்புறை", "MIT / Apache-2.0", "codeberg.org/dirs/dirs-rs"),
+];
 
 /// What each control does, shown when the pointer rests on it.
 pub struct Tips {
@@ -186,6 +222,7 @@ pub struct Tips {
     pub check: &'static str,
     pub settings: &'static str,
     pub guide: &'static str,
+    pub about: &'static str,
     pub find_w: &'static str,
     pub repl_w: &'static str,
     pub repl_all: &'static str,
@@ -238,6 +275,7 @@ static EN_TIPS: Tips = Tips {
     check: "Words the app was unsure of",
     settings: "Language, theme, font and recognition settings",
     guide: "How to use the app (F1)",
+    about: "About this app and open-source credits",
     find_w: "The word or words to find",
     repl_w: "What to put in their place",
     repl_all: "Replace every one (one Undo puts them all back)",
@@ -290,6 +328,7 @@ static TA_TIPS: Tips = Tips {
     check: "செயலிக்கு உறுதியில்லாத சொற்கள்",
     settings: "மொழி, தோற்றம், எழுத்துரு, பேச்சு அறிதல் அமைப்புகள்",
     guide: "செயலியைப் பயன்படுத்துவது எப்படி (F1)",
+    about: "செயலியைப் பற்றியும் திறந்த மூலத் திட்டங்களுக்கான நன்றியும்",
     find_w: "தேட வேண்டிய சொல் அல்லது சொற்கள்",
     repl_w: "அவற்றுக்குப் பதிலாக வர வேண்டியது",
     repl_all: "எல்லா இடங்களிலும் மாற்று (ஒரு செயல்தவிர் அனைத்தையும் திரும்பப் பெறும்)",
@@ -371,7 +410,7 @@ fn names(code: &str) -> Option<(&'static str, &'static str, &'static str)> {
 }
 
 static EN: S = S {
-    app: "Tamil Voice to Text",
+    app: "Voice2Text",
     untitled: "Untitled",
     listening_t: "Listening",
     open: "Open audio file",
@@ -382,6 +421,7 @@ static EN: S = S {
     check: "Words to check",
     settings: "Settings",
     guide: "Guide",
+    about: "About",
     find_w: "Find",
     repl_w: "Replace with",
     repl_all: "Replace all",
@@ -533,10 +573,18 @@ static EN: S = S {
         ]),
     ],
     credits: "Speech recognition: tinyasr (Apache-2.0). Voice detection: Silero VAD (MIT). Font: Anek (OFL). Everything runs on this computer.",
+    a_what: "Offline speech-to-text for Tamil, Telugu, Kannada and Malayalam. Your voice stays on this computer.",
+    a_version: "Version {}",
+    a_license: "This app is free software under the GNU General Public License, version 3.",
+    a_thanks: "Thanks to tinyasr",
+    a_tiny: "Speech recognition in this app is the work of the tinyasr project: its engine, the Tamil, Telugu, Kannada and Malayalam model, language detection (tinylid) and paragraph splitting (tinypar). This app includes a slightly modified copy of tinyasr.",
+    a_models: "Models, data and fonts",
+    a_libs: "Software libraries",
+    a_more: "These libraries build on many more open-source projects. Cargo.lock in the source code lists them all. Thank you to everyone who works on them.",
 };
 
 static TA: S = S {
-    app: "Tamil Voice to Text",
+    app: "Voice2Text",
     untitled: "பெயரிடப்படாதது",
     listening_t: "கேட்கிறது",
     open: "ஒலிக் கோப்பைத் திற",
@@ -547,6 +595,7 @@ static TA: S = S {
     check: "சரிபார்க்க வேண்டியவை",
     settings: "அமைப்புகள்",
     guide: "வழிகாட்டி",
+    about: "செயலியைப் பற்றி",
     find_w: "தேட வேண்டிய சொல்",
     repl_w: "மாற்றுச் சொல்",
     repl_all: "அனைத்தையும் மாற்று",
@@ -698,6 +747,14 @@ static TA: S = S {
         ]),
     ],
     credits: "பேச்சு அறிதல்: tinyasr (Apache-2.0). குரல் கண்டறிதல்: Silero VAD (MIT). எழுத்துரு: Anek (OFL). அனைத்தும் இந்தக் கணினியிலேயே இயங்கும்.",
+    a_what: "தமிழ், தெலுங்கு, கன்னடம், மலையாளம் பேச்சை இணையம் இல்லாமல் எழுத்தாக்கும் செயலி. உங்கள் குரல் இந்தக் கணினியிலேயே இருக்கும்.",
+    a_version: "பதிப்பு {}",
+    a_license: "இது GNU General Public License, பதிப்பு 3-இன் கீழ் வெளியிடப்படும் கட்டற்ற மென்பொருள்.",
+    a_thanks: "tinyasr திட்டத்துக்கு நன்றி",
+    a_tiny: "இந்தச் செயலியின் பேச்சு அறிதல் tinyasr திட்டத்தின் உழைப்பு: அதன் இயந்திரம், தமிழ், தெலுங்கு, கன்னடம், மலையாளம் மாதிரி, மொழியைக் கண்டறிதல் (tinylid), பத்திகளைப் பிரித்தல் (tinypar). சிறு மாற்றங்களுடன் tinyasr-இன் நகல் இதில் சேர்க்கப்பட்டுள்ளது.",
+    a_models: "மாதிரிகள், தரவு, எழுத்துரு",
+    a_libs: "மென்பொருள் நூலகங்கள்",
+    a_more: "இந்த நூலகங்கள் மேலும் பல திறந்த மூலத் திட்டங்களைப் பயன்படுத்துகின்றன. முழுப் பட்டியல் மூலநிரலின் Cargo.lock கோப்பில் உள்ளது. பங்களித்த அனைவருக்கும் நன்றி.",
 };
 
 #[cfg(test)]
@@ -711,6 +768,15 @@ mod tests {
         assert_eq!(lang_both("ta", Ui::En), "Tamil — தமிழ்");
         assert_eq!(lang_both("ta", Ui::Ta), "தமிழ்");
         assert_eq!(lang_both("ml", Ui::Ta), "மலையாளம் — മലയാളം");
+    }
+
+    #[test]
+    fn credits_every_dependency() {
+        let toml = include_str!("../Cargo.toml");
+        let deps = toml.split("[dependencies]").nth(1).unwrap().split("\n[").next().unwrap();
+        for name in deps.lines().filter_map(|l| l.split_once('=')).map(|(n, _)| n.trim()) {
+            assert!(name == TINYASR.0 || CREDIT_LIBS.iter().any(|c| c.0 == name), "{name} is not on the About page");
+        }
     }
 
     #[test]

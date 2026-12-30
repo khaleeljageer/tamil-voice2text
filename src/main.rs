@@ -1,4 +1,4 @@
-//! Tamil Voice to Text: offline speech-to-text for Tamil, Telugu, Kannada and Malayalam (tinyasr).
+//! Voice2Text: offline speech-to-text for Tamil, Telugu, Kannada and Malayalam (tinyasr).
 #![cfg_attr(all(not(debug_assertions), target_os = "windows"), windows_subsystem = "windows")]
 
 mod app;

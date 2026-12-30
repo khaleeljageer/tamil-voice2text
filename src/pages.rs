@@ -1,4 +1,4 @@
-//! The Settings and Guide pages (full pages over the text, as in the design).
+//! The Settings, Guide and About pages (full pages over the text, as in the design).
 
 use iced::widget::text::{LineHeight, Span};
 use iced::widget::{button, checkbox, column, container, pick_list, rich_text, row, scrollable, slider, space, text_editor};
@@ -261,6 +261,52 @@ impl App {
         body = body.push(t(s.credits, 14.0, REGULAR).color(p.mute));
         let content = column![self.page_head(s.guide, None), row![nav, body].spacing(56)].spacing(26);
         self.page_frame(content.into())
+    }
+
+    pub fn about_page(&self) -> Element<'_, Msg> {
+        let s = self.s();
+        let p = self.pal();
+        let ui = self.ui;
+        let credit = move |c: &i18n::Credit| -> Element<'static, Msg> {
+            let what = if ui == Ui::Ta { c.2 } else { c.1 };
+            row![
+                column![t(c.0, 17.0, SEMI), t(what, 15.0, REGULAR).color(p.mute)].width(FILL),
+                t(c.3, 15.0, REGULAR).width(150),
+                t(c.4, 15.0, REGULAR).color(p.mute).width(310),
+            ]
+            .spacing(16)
+            .align_y(Alignment::Center)
+            .into()
+        };
+        let list = |title: &'static str, items: &'static [i18n::Credit]| {
+            column![t(title, 20.0, SEMI)].extend(items.iter().map(credit)).spacing(12)
+        };
+        let body = column![
+            column![
+                t(s.app, 26.0, SEMI).line_height(LineHeight::Relative(1.25)),
+                t(fill(s.a_version, &[env!("CARGO_PKG_VERSION")]), 16.0, REGULAR).color(p.mute),
+                t(s.a_what, 18.0, REGULAR).line_height(LineHeight::Relative(1.55)),
+                t(s.a_license, 16.0, REGULAR),
+            ]
+            .spacing(6),
+            container(
+                column![
+                    t(s.a_thanks, 20.0, SEMI),
+                    t(s.a_tiny, 17.0, REGULAR).line_height(LineHeight::Relative(1.55)),
+                    credit(&i18n::TINYASR),
+                ]
+                .spacing(10)
+            )
+            .padding([16, 18])
+            .width(FILL)
+            .style(style::filled(p.tint, p.ink, 6.0)),
+            list(s.a_models, i18n::CREDIT_MODELS),
+            list(s.a_libs, i18n::CREDIT_LIBS),
+            t(s.a_more, 15.0, REGULAR).line_height(LineHeight::Relative(1.55)).color(p.mute),
+        ]
+        .spacing(28)
+        .max_width(820);
+        self.page_frame(column![self.page_head(s.about, None), body].spacing(26).into())
     }
 }
 

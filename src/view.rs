@@ -30,8 +30,8 @@ impl App {
             Page::Text => {
                 // narrow windows (and the longer Tamil labels): Open, Copy and Save as icons only
                 let wide_enough = match self.ui {
-                    i18n::Ui::En => 900.0,
-                    i18n::Ui::Ta => 1080.0,
+                    i18n::Ui::En => 946.0,
+                    i18n::Ui::Ta => 1126.0,
                 } + if self.doc.unsure().is_empty() { 0.0 } else if self.ui == i18n::Ui::Ta { 290.0 } else { 190.0 };
                 body = body.push(container(responsive(move |size| self.toolbar(size.width < wide_enough))).height(56));
                 if let Some(f) = &self.find {
@@ -48,6 +48,7 @@ impl App {
             }
             Page::Settings => body = body.push(self.settings_page()),
             Page::Guide => body = body.push(self.guide_page()),
+            Page::About => body = body.push(self.about_page()),
         }
         if self.page == Page::Text || matches!(self.busy, Busy::Recording | Busy::File) {
             body = body.push(container(self.dock()).padding([0, 12]));
@@ -120,6 +121,7 @@ impl App {
         }
         r = r.push(tip(tool(&p, None, Some(s.settings), Some(Msg::Page(Page::Settings)), Btn::Plain), tp.settings));
         r = r.push(tip(tool(&p, None, Some(s.guide), Some(Msg::Page(Page::Guide)), Btn::Plain), tp.guide));
+        r = r.push(tip(tool(&p, Some(&style::I_INFO), None, Some(Msg::Page(Page::About)), Btn::Plain), tp.about));
         container(r).padding(Padding { top: 4.0, right: 12.0, bottom: 8.0, left: 12.0 }).into()
     }
 
