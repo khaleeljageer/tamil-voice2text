@@ -27,6 +27,7 @@ pub enum Page {
     Text,
     Settings,
     Guide,
+    About,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]

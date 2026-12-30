@@ -1,4 +1,4 @@
-# Tamil Voice to Text
+# Voice2Text
 
 An offline desktop dictation app for **Tamil, Telugu, Kannada and Malayalam**. You speak, the text appears in an
 editor where you can fix it as you go, and then you copy it or save it as `.txt`. It uses the
@@ -98,7 +98,7 @@ Settings are kept in `~/.config/tamil-voice2text/settings.json`.
 - `src/main.rs`: start-up, fonts, settings and small formatting helpers.
 - `src/app.rs`: the app's state and what each message does (keys, menus, notices, close dialog).
 - `src/view.rs`: the main screen: toolbar, find bar, notice, text, Words to check panel, dock, menus.
-- `src/pages.rs`: the Settings and Guide pages.
+- `src/pages.rs`: the Settings, Guide and About pages.
 - `src/style.rs`: the design's colours (light, dark), fonts, button and field styles, icons.
 - `src/i18n.rs`: every string of the interface, in English and Tamil, and the Guide text.
 - `src/doc.rs`: the document: paragraphs of words with time and confidence, editing, undo/redo, find/replace.
