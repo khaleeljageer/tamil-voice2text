@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tamil Voice to Text
+Comment=Offline speech-to-text for Tamil, Telugu, Kannada and Malayalam
+Exec=@EXEC@ %f
+Terminal=false
+Categories=Utility;Office;AudioVideo;
+MimeType=audio/wav;audio/x-wav;audio/mpeg;audio/flac;audio/ogg;audio/mp4;
+Keywords=dictation;speech;transcription;Tamil;
