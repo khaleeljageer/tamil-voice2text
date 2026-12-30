@@ -103,7 +103,7 @@ pub enum Ev {
     Ready(Sender<Cmd>),
     Status(String),
     Error(String),
-    Loaded { model: String, langs: Vec<String>, lid: bool, ms: u128, dir: PathBuf },
+    Loaded { model: String, langs: Vec<String>, lid: bool, ms: u128, dir: Option<PathBuf> },
     NoModels { searched: Vec<PathBuf> },
     Started { lang: String, auto: bool, mic: String },
     /// Recording goes on with another microphone.
@@ -222,7 +222,8 @@ impl SpeechTrack {
 }
 
 struct Loaded {
-    dir: PathBuf,
+    /// The models folder (None: the built-in models).
+    dir: Option<PathBuf>,
     cfg: Config,
     models: tinyasr::Models,
     lid: Option<tinyasr::lid::Model>,
@@ -346,7 +347,7 @@ impl Engine {
         };
         if need_load {
             let same_dir = self.loaded.as_ref().filter(|l| l.cfg.models_dir == cfg.models_dir).map(|l| l.dir.clone());
-            let Some(dir) = same_dir.or_else(|| models::find_dir(cfg.models_dir.as_deref())) else {
+            let Some(dir) = same_dir.or_else(|| models::find(cfg.models_dir.as_deref())) else {
                 self.loaded = None;
                 self.send(Ev::NoModels { searched: models::search_dirs(cfg.models_dir.as_deref()) });
                 return;
@@ -354,21 +355,21 @@ impl Engine {
             self.send(Ev::Status("loading".into()));
             let t = Instant::now();
             self.loaded = None; // free the old one first
-            let models = match models::load_asr(&dir, &cfg.model, cfg.paragraphs) {
+            let models = match models::load_asr(dir.as_deref(), &cfg.model, cfg.paragraphs) {
                 Ok(m) => m,
                 Err(e) => {
                     self.send(Ev::Error(e));
                     return;
                 }
             };
-            let vad = match models::load_vad(&dir) {
+            let vad = match models::load_vad(dir.as_deref()) {
                 Ok(v) => v,
                 Err(e) => {
                     self.send(Ev::Error(e));
                     return;
                 }
             };
-            let lid = match models::load_lid(&dir) {
+            let lid = match models::load_lid(dir.as_deref()) {
                 Some(Ok(l)) => Some(l),
                 Some(Err(e)) => {
                     self.send(Ev::Error(format!("language detection unavailable: {e}")));

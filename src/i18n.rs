@@ -144,6 +144,7 @@ pub struct S {
     pub model: &'static str,
     pub model_h: &'static str,
     pub models_in: &'static str,
+    pub models_builtin: &'static str,
     pub priv_t: &'static str,
     pub priv_b: &'static str,
     // models missing
@@ -512,6 +513,7 @@ static EN: S = S {
     model: "Speech model",
     model_h: "Lists every compatible model in the models folder.",
     models_in: "Models folder: {}",
+    models_builtin: "Using the models built into the app.",
     priv_t: "Private by design",
     priv_b: "The app never uses the network and never writes audio to disk. Only these settings are stored.",
     m_title: "The speech models are missing",
@@ -686,6 +688,7 @@ static TA: S = S {
     model: "பேச்சு மாதிரி",
     model_h: "models கோப்புறையில் உள்ள பொருத்தமான மாதிரிகள்.",
     models_in: "மாதிரிகளின் கோப்புறை: {}",
+    models_builtin: "செயலியில் உள்ளிணைந்த மாதிரிகள் பயன்படுத்தப்படுகின்றன.",
     priv_t: "உங்கள் தனியுரிமை",
     priv_b: "செயலி இணையத்தைப் பயன்படுத்தாது; ஒலியை வட்டில் சேமிக்காது. இந்த அமைப்புகள் மட்டுமே சேமிக்கப்படும்.",
     m_title: "பேச்சு மாதிரிகள் இல்லை",

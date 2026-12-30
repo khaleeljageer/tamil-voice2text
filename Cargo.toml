@@ -3,6 +3,11 @@ name = "tamil-voice2text"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+default = ["embed-models"]
+# Build the files in models/ into the executable (about 50 MB), so it runs on its own.
+embed-models = []
+
 [dependencies]
 cpal = { version = "0.18.2", default-features = false, features = ["pulseaudio"] }
 dirs = "7.0.0"

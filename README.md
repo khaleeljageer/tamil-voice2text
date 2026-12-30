@@ -4,7 +4,7 @@ An offline desktop dictation app for **Tamil, Telugu, Kannada and Malayalam**. Y
 editor where you can fix it as you go, and then you copy it or save it as `.txt`. It uses the
 [tinyasr](https://github.com/dkaraush/tinyasr) `ta-te-kn-ml` model (Apache-2.0).
 
-- **Fully offline.** The models are files in `models/`, and the app makes no network calls (it depends on no
+- **Fully offline.** The speech models are built into the executable, and the app makes no network calls (it depends on no
   networking crates).
 - **Live dictation.** Text appears while you speak (grey = not final yet). Each sentence is re-decoded with full
   context at pauses, then committed. Punctuation and numbers are written by the model.
@@ -42,12 +42,63 @@ their ALSA plug-ins.
 
 ```bash
 cargo run --release            # the app
-./scripts/package.sh           # portable folder dist/tamil-voice2text/ (binary + models, ~70 MB)
+./scripts/package.sh           # dist/tamil-voice2text/: one executable with the models inside (~80 MB)
 ./scripts/install-linux.sh     # ~/.local install + app-menu entry
 ```
 
-The app looks for models in: `$TAMIL_V2T_MODELS`, then `models/` next to the executable, `models/` in the working
-directory, then `~/.local/share/tamil-voice2text/models`. A folder needs:
+### Install Rust (Linux and macOS)
+
+Check whether you have it: `rustc --version`. You need 1.92 or newer.
+
+- **Not installed** ("command not found"): install it with [rustup](https://rustup.rs), the official installer, and
+  accept the default options. On a Mac, run `xcode-select --install` first.
+
+  ```bash
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+  . "$HOME/.cargo/env"      # or open a new terminal
+  rustc --version           # should now print the version
+  ```
+
+- **Older than 1.92**: run `rustup update stable`. If there is no `rustup` command, Rust came from a package manager:
+  update it there.
+
+### macOS (from source)
+
+Not yet tested on a Mac. The libraries used support macOS on Apple silicon and Intel.
+
+1. Install Apple's command line tools, [Rust](#install-rust-linux-and-macos) if you don't have it, and Git LFS (here with
+   [Homebrew](https://brew.sh)):
+
+   ```bash
+   xcode-select --install    # says so if they are already installed
+   brew install git-lfs
+   git lfs install
+   ```
+
+2. Get the code and the speech models, then build and start the app. The first build takes a few minutes:
+
+   ```bash
+   git clone https://github.com/khaleeljageer/tamil-voice2text.git
+   cd tamil-voice2text
+   git lfs pull
+   cargo run --release
+   ```
+
+3. The first time you record, macOS should ask to let your terminal app use the microphone: choose *Allow*. If it does
+   not ask, or no speech is heard, turn the terminal on in *System Settings → Privacy & Security → Microphone* and
+   restart it.
+
+The built app is the single file `target/release/tamil-voice2text`; there is no `.app` bundle or installer for macOS yet.
+Use Cmd where the Guide says Ctrl, and fn+F1 / fn+F2 if the function keys control brightness. Cmd+Space usually opens
+Spotlight, so use the Play buttons instead. Settings are kept in `~/Library/Application Support/tamil-voice2text/`, and
+an optional models folder can go there too.
+
+The files in `models/` (Git LFS: run `git lfs pull` first) are built into the executable. For quicker development
+builds, `cargo run --no-default-features` leaves them out and reads the folder.
+
+A models folder is optional and takes priority over the built-in models. Any file it lacks comes from the executable,
+so a folder with just another `.tzf` works. The app looks for one in: `$TAMIL_V2T_MODELS`, then `models/` next to the executable, `models/` in the working
+directory, then `~/.local/share/tamil-voice2text/models`. The files:
 
 | file | what |
 |---|---|
@@ -110,7 +161,7 @@ Settings are kept in `~/.config/tamil-voice2text/settings.json`.
 - `src/audio.rs`: microphone listing and capture, and playback for Play (cpal: PulseAudio/PipeWire host on Linux, ALSA fallback).
 - `src/resample.rs`: a streaming resampler from the device rate to 16 kHz.
 - `src/decode.rs`: audio file decoding (symphonia).
-- `src/models.rs`: finds and loads the model files.
+- `src/models.rs`: finds and loads the model files, built in or from a folder.
 
 iced was chosen because its text engine (cosmic-text / HarfBuzz shaping) renders Tamil, Telugu, Kannada and Malayalam
 conjuncts correctly, and it needs no system GUI toolkit.
